@@ -89,6 +89,25 @@ module.exports = {
       context: 'document.getElementById("ws-page-main")'
     },
     {
+      url: '/components/menus/dropdown',
+      label: 'dropdown open with keyboard focus on the first item',
+      context: 'document.querySelector("[role=menu]")',
+      afterNav: async (page) => {
+        const toggle = '#ws-react-c-dropdown-basic-dropdowns button';
+        const firstItem = '[role="menu"] [role="menuitem"]';
+        await page.waitForSelector(toggle, { visible: true });
+        await page.focus(toggle);
+        await page.keyboard.press('Enter');
+        await page.waitForSelector(firstItem, { visible: true });
+        await page.keyboard.press('ArrowDown');
+        await page.waitForFunction(
+          (selector) => document.activeElement === document.querySelector(selector),
+          {},
+          firstItem
+        );
+      }
+    },
+    {
       url: '/components/table',
       label: 'composable table content on mobile screen',
       viewportDimensions: { width: 400, height: 900 }
