@@ -11,6 +11,12 @@ export interface OUIAProps {
 }
 
 const ouiaPrefix = 'OUIA-Generated-';
+let ouiaEnabled = true;
+
+/** Set whether this copy of PatternFly emits OUIA attributes. Call before the first render. */
+export function setOUIAEnabled(enabled: boolean) {
+  ouiaEnabled = enabled;
+}
 
 /**
  * Get props to conform to OUIA spec.
@@ -21,6 +27,10 @@ const ouiaPrefix = 'OUIA-Generated-';
  * @param {boolean} ouiaSafe false if in animation
  */
 export function getOUIAProps(componentType: string, id: OuiaId, ouiaSafe: boolean = true) {
+  if (!ouiaEnabled) {
+    return {};
+  }
+
   return {
     'data-ouia-component-type': `PF6/${componentType}`,
     'data-ouia-safe': ouiaSafe,
@@ -37,11 +47,10 @@ export function getOUIAProps(componentType: string, id: OuiaId, ouiaSafe: boolea
  * @param {boolean} ouiaSafe false if in animation
  * @param {string} variant Optional variant to add to the generated ID
  */
-export const useOUIAProps = (componentType: string, id?: OuiaId, ouiaSafe: boolean = true, variant?: string) => ({
-  'data-ouia-component-type': `PF6/${componentType}`,
-  'data-ouia-safe': ouiaSafe,
-  'data-ouia-component-id': useOUIAId(componentType, id, variant)
-});
+export const useOUIAProps = (componentType: string, id?: OuiaId, ouiaSafe: boolean = true, variant?: string) => {
+  const ouiaId = useOUIAId(componentType, id, variant);
+  return getOUIAProps(componentType, ouiaId, ouiaSafe);
+};
 
 /**
  * Returns the provided ID or a deterministic SSR-safe generated OUIA ID.

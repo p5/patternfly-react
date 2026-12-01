@@ -38,6 +38,18 @@ based on the name. For example, the `data-ouia-component-type` attribute for the
 attribute is random by default. To specify the concrete id, add an `ouiaId` prop to the
 component.
 
+### Disable generated attributes
+
+OUIA attributes are enabled by default. To omit the attributes that PatternFly adds, call `setOUIAEnabled(false)` at application startup.
+
+```ts
+import { setOUIAEnabled } from '@patternfly/react-core';
+
+setOUIAEnabled(false);
+```
+
+Call this function before the first render. If you use server rendering, use the same setting on the server and client. This setting applies to all components from the same copy of PatternFly. Do not change it per request.
+
 ### Example
 
 ```ts file="examples/OuiaExample.tsx"
