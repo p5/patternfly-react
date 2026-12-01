@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { Children, cloneElement, Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { css } from '@patternfly/react-styles';
 import styles from '@patternfly/react-styles/css/components/JumpLinks/jump-links';
@@ -112,12 +113,10 @@ export const JumpLinks: React.FunctionComponent<JumpLinksProps> = ({
   let scrollableElement: HTMLElement;
 
   if (!label && !ariaLabel) {
-    // eslint-disable-next-line no-console
-    console.warn('JumpLinks: for accessibility reasons, an aria-label should be specified if no label is provided');
+    devWarning('JumpLinks: for accessibility reasons, an aria-label should be specified if no label is provided');
   }
   if (!label && !toggleAriaLabel && expandable) {
-    // eslint-disable-next-line no-console
-    console.warn('JumpLinks: for accessibility reasons, a toggleAriaLabel should be specified if no label is provided');
+    devWarning('JumpLinks: for accessibility reasons, a toggleAriaLabel should be specified if no label is provided');
   }
 
   const getScrollableElement = () => {

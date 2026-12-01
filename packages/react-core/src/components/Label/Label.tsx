@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { createRef, Fragment, useEffect, useRef, useState } from 'react';
 import styles from '@patternfly/react-styles/css/components/Label/label';
 import labelGrpStyles from '@patternfly/react-styles/css/components/Label/label-group';
@@ -238,13 +239,11 @@ export const Label: React.FunctionComponent<LabelProps> = ({
 
   useEffect(() => {
     if (onLabelClick && href) {
-      // eslint-disable-next-line no-console
-      console.warn(
+      devWarning(
         'Link labels cannot have onClick passed, this results in invalid HTML. Please remove either the href or onClick prop.'
       );
     } else if (onLabelClick && isEditable) {
-      // eslint-disable-next-line no-console
-      console.warn(
+      devWarning(
         'Editable labels cannot have onClick passed, clicking starts the label edit process. Please remove either the isEditable or onClick prop.'
       );
     }

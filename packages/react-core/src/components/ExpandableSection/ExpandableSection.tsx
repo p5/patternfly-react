@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { Component, createRef } from 'react';
 import styles from '@patternfly/react-styles/css/components/ExpandableSection/expandable-section';
 import { css } from '@patternfly/react-styles';
@@ -243,8 +244,7 @@ class ExpandableSection extends Component<ExpandableSectionProps, ExpandableSect
     } = this.props;
 
     if (isDetached && !toggleId) {
-      /* eslint-disable no-console */
-      console.warn(
+      devWarning(
         'ExpandableSection: The toggleId value must be passed in and must match the toggleId of the ExpandableSectionToggle.'
       );
     }

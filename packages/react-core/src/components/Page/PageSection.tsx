@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { useContext, useEffect } from 'react';
 import styles from '@patternfly/react-styles/css/components/Page/page';
 import { css } from '@patternfly/react-styles';
@@ -116,8 +117,7 @@ export const PageSection: React.FunctionComponent<PageSectionProps> = ({
 
   useEffect(() => {
     if (hasOverflowScroll && !ariaLabel) {
-      /* eslint-disable no-console */
-      console.warn('PageSection: An accessible aria-label is required when hasOverflowScroll is set to true.');
+      devWarning('PageSection: An accessible aria-label is required when hasOverflowScroll is set to true.');
     }
   }, [hasOverflowScroll, ariaLabel]);
 

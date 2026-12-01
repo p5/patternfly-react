@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { Fragment, useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import styles from '@patternfly/react-styles/css/components/Truncate/truncate';
 import { css } from '@patternfly/react-styles';
@@ -91,8 +92,7 @@ const TruncateBase: React.FunctionComponent<TruncateProps> = ({
   const observer = useRef(null);
 
   if (maxCharsDisplayed <= 0) {
-    // eslint-disable-next-line no-console
-    console.warn('Truncate: the maxCharsDisplayed must be greater than 0, otherwise no content will be visible.');
+    devWarning('Truncate: the maxCharsDisplayed must be greater than 0, otherwise no content will be visible.');
   }
 
   const getActualWidth = (element: Element) => {

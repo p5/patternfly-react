@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { Component } from 'react';
 import styles from '@patternfly/react-styles/css/components/OverflowMenu/overflow-menu';
 import { css } from '@patternfly/react-styles';
@@ -103,8 +104,7 @@ class OverflowMenu extends Component<OverflowMenuProps, OverflowMenuState> {
   handleResizeHeight = () => {
     const breakpointHeight = globalHeightBreakpoints[this.props.breakpoint];
     if (breakpointHeight === 0) {
-      // eslint-disable-next-line no-console
-      console.warn('The "sm" breakpoint does not apply to vertical overflow menus.');
+      devWarning('The "sm" breakpoint does not apply to vertical overflow menus.');
       return;
     }
 

@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { useContext, useEffect } from 'react';
 import { css } from '@patternfly/react-styles';
 import styles from '@patternfly/react-styles/css/components/Page/page';
@@ -56,8 +57,7 @@ export const PageGroup = ({
 
   useEffect(() => {
     if (hasOverflowScroll && !ariaLabel) {
-      /* eslint-disable no-console */
-      console.warn('PageGroup: An accessible aria-label is required when hasOverflowScroll is set to true.');
+      devWarning('PageGroup: An accessible aria-label is required when hasOverflowScroll is set to true.');
     }
   }, [hasOverflowScroll, ariaLabel]);
 

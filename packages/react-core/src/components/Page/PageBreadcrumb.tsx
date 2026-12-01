@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { useContext, useEffect } from 'react';
 import { css } from '@patternfly/react-styles';
 import styles from '@patternfly/react-styles/css/components/Page/page';
@@ -51,8 +52,7 @@ export const PageBreadcrumb = ({
 
   useEffect(() => {
     if (hasOverflowScroll && !ariaLabel) {
-      /* eslint-disable no-console */
-      console.warn('PageBreadcrumb: An accessible aria-label is required when hasOverflowScroll is set to true.');
+      devWarning('PageBreadcrumb: An accessible aria-label is required when hasOverflowScroll is set to true.');
     }
   }, [hasOverflowScroll, ariaLabel]);
 

@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { createContext, forwardRef } from 'react';
 import styles from '@patternfly/react-styles/css/components/Card/card';
 import { css } from '@patternfly/react-styles';
@@ -94,8 +95,7 @@ const CardBase: React.FunctionComponent<CardProps> = ({
   const ouiaProps = useOUIAProps(Card.displayName, ouiaId, ouiaSafe);
 
   if (isCompact && isLarge) {
-    // eslint-disable-next-line no-console
-    console.warn('Card: Cannot use isCompact with isLarge. Defaulting to isCompact');
+    devWarning('Card: Cannot use isCompact with isLarge. Defaulting to isCompact');
     isLarge = false;
   }
 

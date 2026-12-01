@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { css } from '@patternfly/react-styles';
 import styles from '@patternfly/react-styles/css/components/ToggleGroup/toggle-group';
 import { ToggleGroupItemVariant, ToggleGroupItemElement } from './ToggleGroupItemElement';
@@ -40,8 +41,7 @@ export const ToggleGroupItem: React.FunctionComponent<ToggleGroupItemProps> = ({
   };
 
   if (!ariaLabel && icon && !text) {
-    /* eslint-disable no-console */
-    console.warn('An accessible aria-label is required when using the toggle group item icon variant.');
+    devWarning('An accessible aria-label is required when using the toggle group item icon variant.');
   }
 
   const toggleGroupIcon = <ToggleGroupItemElement variant={ToggleGroupItemVariant.icon}>{icon}</ToggleGroupItemElement>;

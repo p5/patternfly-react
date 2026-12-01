@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { useContext } from 'react';
 import styles from '@patternfly/react-styles/css/components/MultipleFileUpload/multiple-file-upload';
 import { css } from '@patternfly/react-styles';
@@ -20,8 +21,7 @@ export const MultipleFileUploadButton: React.FunctionComponent<MultipleFileUploa
   ...props
 }: MultipleFileUploadButtonProps) => {
   if (!ariaLabel && !browseButtonText) {
-    // eslint-disable-next-line no-console
-    console.warn(
+    devWarning(
       "For accessibility reasons an aria-label should be specified on MultipleFileUploadButton if a browseButtonText isn't"
     );
   }

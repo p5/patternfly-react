@@ -45,6 +45,10 @@ export default <Button variant="primary">Button</Button>;
 
 All component documentation is available on [PatternFly.org](https://www.patternfly.org/components/about-modal).
 
+### Development warnings
+
+PatternFly reports supported usage warnings outside production builds. To suppress these warnings, call `setWarningsEnabled(false)` at application startup. This setting does not suppress runtime failures or React diagnostics.
+
 ### Contribution guidelines
 All React contributors must first be [PatternFly community contributors](https://www.patternfly.org/contribute/about). If you are already a PatternFly community contributor, check out the [React contribution guidelines](https://github.com/patternfly/patternfly-react/tree/main/CONTRIBUTING.md) to make React contributions.
 

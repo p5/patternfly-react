@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { Component } from 'react';
 import styles from '@patternfly/react-styles/css/components/Progress/progress';
 import { css } from '@patternfly/react-styles';
@@ -105,8 +106,7 @@ class Progress extends Component<ProgressProps> {
     } = this.props;
 
     if (!title && !ariaLabelledBy && !ariaLabel) {
-      /* eslint-disable no-console */
-      console.warn(
+      devWarning(
         'One of aria-label or aria-labelledby properties should be passed when using the progress component without a title.'
       );
     }

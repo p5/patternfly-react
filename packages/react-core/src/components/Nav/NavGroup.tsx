@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import styles from '@patternfly/react-styles/css/components/Nav/nav';
 import { css } from '@patternfly/react-styles';
 import { useSSRSafeId } from '../../helpers';
@@ -23,8 +24,7 @@ export const NavGroup: React.FunctionComponent<NavGroupProps> = ({
   const generatedId = useSSRSafeId();
   const id = idProp ?? generatedId;
   if (!title && !props['aria-label']) {
-    // eslint-disable-next-line no-console
-    console.warn("For accessibility reasons an aria-label should be specified on nav groups if a title isn't");
+    devWarning("For accessibility reasons an aria-label should be specified on nav groups if a title isn't");
   }
 
   const labelledBy = title ? id : undefined;

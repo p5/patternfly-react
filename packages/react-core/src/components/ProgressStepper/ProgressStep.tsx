@@ -1,3 +1,4 @@
+import { devWarning } from '../../helpers/devWarning';
 import { useRef } from 'react';
 import styles from '@patternfly/react-styles/css/components/ProgressStepper/progress-stepper';
 import { css } from '@patternfly/react-styles';
@@ -75,8 +76,7 @@ export const ProgressStep: React.FunctionComponent<ProgressStepProps> = ({
   const stepRef = useRef(undefined);
 
   if (props.id === undefined || titleId === undefined) {
-    /* eslint-disable no-console */
-    console.warn(
+    devWarning(
       'ProgressStep: The titleId and id properties are required to make this component accessible, and one or both of these properties are missing.'
     );
   }
