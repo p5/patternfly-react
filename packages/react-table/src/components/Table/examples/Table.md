@@ -73,6 +73,8 @@ Some general notes:
 - Provide `dataLabel` prop to the `Td` components so that in mobile view the cell has a label to provide context.
 - If you want a table caption, simply place a `<Caption>My caption</Caption>` as the first child within a `Table`.
 - You can set the `Table` variant to `compact`
+- `Table` uses the `table` role by default and the `treegrid` role for tree tables.
+- Use `role="grid"` only if you implement grid keyboard navigation.
 
 ### Basic
 

@@ -46,7 +46,7 @@ export interface TableProps extends React.HTMLProps<HTMLTableElement>, OUIAProps
   borders?: boolean;
   /** Specifies the grid breakpoints  */
   gridBreakPoint?: '' | 'grid' | 'grid-md' | 'grid-lg' | 'grid-xl' | 'grid-2xl';
-  /** A valid WAI-ARIA role to be applied to the table element */
+  /** WAI-ARIA role of the table element. Tree tables always use treegrid. */
   role?: string;
   /** @beta Flag indicating if the table should have plain styling with a transparent background */
   isPlain?: boolean;
@@ -117,7 +117,7 @@ const TableBase: React.FunctionComponent<TableProps> = ({
   isNoPlainOnGlass = false,
   gridBreakPoint = TableGridBreakpoint.gridMd,
   'aria-label': ariaLabel,
-  role = 'grid',
+  role = 'table',
   innerRef,
   ouiaId,
   ouiaSafe = true,
