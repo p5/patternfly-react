@@ -9,6 +9,8 @@ deprecated: true
 
 import { Fragment, useState } from 'react';
 
+`Chip` and `ChipGroup` are deprecated. Use `Label` and `LabelGroup` instead. See [Choose a label or badge](/components/label#choose-a-label-or-badge).
+
 ## Examples
 
 ### Chip variants

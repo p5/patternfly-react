@@ -8,6 +8,8 @@ propComponents: ['NotificationBadge']
 import { useEffect, useState } from 'react';
 import RhUiNotificationFillIcon from '@patternfly/react-icons/dist/esm/icons/rh-ui-notification-fill-icon';
 
+Use `NotificationBadge` when a button shows the notification state. For a count without a button, see [Choose a label or badge](/components/label#choose-a-label-or-badge).
+
 ## Examples
 
 ### Basic

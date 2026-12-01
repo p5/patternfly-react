@@ -10,6 +10,15 @@ import CubeIcon from '@patternfly/react-icons/dist/esm/icons/cube-icon';
 import RhUiInformationFillIcon from '@patternfly/react-icons/dist/esm/icons/rh-ui-information-fill-icon';
 import './Label.css';
 
+## Choose a label or badge
+
+| Component | Use it to |
+| --- | --- |
+| `Label` | Show a category, status, or selected value. A label can also link to content or let a user edit or remove a value. |
+| [`Badge`](/components/badge) | Show a count next to other content without adding a control. |
+| [`NotificationBadge`](/components/notification-badge) | Show the notification state on a button. The button can open a notification drawer and show a count. |
+| `Chip` | Maintain existing code that uses the deprecated component. Use `Label` or `LabelGroup` for new code. |
+
 ## Examples
 
 ### Filled labels
