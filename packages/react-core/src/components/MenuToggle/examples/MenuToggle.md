@@ -41,7 +41,7 @@ You can pass `size="sm"` to a MenuToggle to style it as a small toggle, such as 
 
 ### Disabled toggle
 
-To disable the selection and expansion of a toggle, use the `isDisabled` property.
+Use `isDisabled` to prevent a toggle from opening. A disabled toggle does not receive keyboard focus, so do not put its disabled reason only in a tooltip. If users need to know why the toggle is disabled, show the reason next to it.
 
 ```ts file="MenuToggleDisabled.tsx"
 

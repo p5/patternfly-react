@@ -32,6 +32,8 @@ By not passing `itemCount` and passing `toggleTemplate` you can customize the to
 
 ### Disabled
 
+If users need to know why pagination is disabled, show the reason next to the pagination controls. Do not use a tooltip on a disabled button as the only source of this information.
+
 ```ts file="./PaginationDisabled.tsx"
 
 ```
