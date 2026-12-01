@@ -33,11 +33,19 @@ import styles from '@patternfly/react-styles/css/components/Form/form';
 
 ## Examples
 
-When using helper text inside a `FormGroup`, the `HelperText` component should be wrapped with the `FormHelperText` component to provide additional spacing.
+If you pass `HelperText` as a child of `FormGroup`, wrap it in `FormHelperText` to add spacing. Set `aria-describedby` on the field to reference the helper text ID.
 
 ### Basic
 
 ```ts file="./FormBasic.tsx"
+
+```
+
+### Single field with helper text
+
+Pass the props from `renderField` to the field. `FormGroup` connects the label to the field and adds `aria-describedby` if you supply `helperText`. Pass `validated` to the field to indicate an error. For a group with multiple fields, continue to use children and set each association explicitly.
+
+```ts file="./FormSingleField.tsx"
 
 ```
 

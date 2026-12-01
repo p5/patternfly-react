@@ -3,10 +3,22 @@ import styles from '@patternfly/react-styles/css/components/Form/form';
 import { ASTERISK } from '../../helpers/htmlConstants';
 import { css } from '@patternfly/react-styles';
 import { useSSRSafeId, useOUIAProps, OUIAProps } from '../../helpers';
+import { FormHelperText } from './FormHelperText';
+
+export interface FormGroupFieldProps {
+  /** ID that associates the field with the label. */
+  id: string;
+  /** ID that associates the field with helper or error text. */
+  'aria-describedby'?: string;
+}
 
 export interface FormGroupProps extends Omit<React.HTMLProps<HTMLDivElement>, 'label'>, OUIAProps {
   /** Anything that can be rendered as FormGroup content. */
   children?: React.ReactNode;
+  /** Renders one field. Pass the supplied props to the field. Do not use this for groups of fields. */
+  renderField?: (fieldProps: FormGroupFieldProps) => React.ReactNode;
+  /** Helper or error text to associate with the field from renderField. */
+  helperText?: React.ReactNode;
   /** Additional classes added to the FormGroup. */
   className?: string;
   /** Label text before the field. */
@@ -26,7 +38,7 @@ export interface FormGroupProps extends Omit<React.HTMLProps<HTMLDivElement>, 'l
   /** Removes top spacer from label. */
   hasNoPaddingTop?: boolean;
   /** ID of an individual field or a group of multiple fields. Required when a role of "group" or "radiogroup" is passed in.
-   * If only one field is included, its ID attribute and this prop must be the same.
+   * If you use renderField, FormGroup supplies this ID or generates one. Otherwise, set the same ID on the field.
    */
   fieldId?: string;
   /** Sets the role of the form group. Pass in "radiogroup" when the form group contains multiple
@@ -41,6 +53,8 @@ export interface FormGroupProps extends Omit<React.HTMLProps<HTMLDivElement>, 'l
 
 export const FormGroup: React.FunctionComponent<FormGroupProps> = ({
   children = null,
+  renderField,
+  helperText,
   className = '',
   label,
   labelInfo,
@@ -60,10 +74,15 @@ export const FormGroup: React.FunctionComponent<FormGroupProps> = ({
   const randomId = useSSRSafeId();
   const isGroupOrRadioGroup = role === 'group' || role === 'radiogroup';
   const LabelComponent = isGroupOrRadioGroup ? 'span' : 'label';
+  const renderSingleField = !isGroupOrRadioGroup && renderField;
+  const controlId = fieldId ?? randomId;
+  const labelFor = renderSingleField ? controlId : fieldId;
+  const hasHelperText = renderSingleField && helperText != null && typeof helperText !== 'boolean' && helperText !== '';
+  const helperTextId = hasHelperText ? `${randomId}-help` : undefined;
 
   const labelContent = (
     <>
-      <LabelComponent className={css(styles.formLabel)} {...(!isGroupOrRadioGroup && { htmlFor: fieldId })}>
+      <LabelComponent className={css(styles.formLabel)} {...(!isGroupOrRadioGroup && { htmlFor: labelFor })}>
         <span className={css(styles.formLabelText)}>{label}</span>
         {isRequired && (
           <span className={css(styles.formLabelRequired)} aria-hidden="true">
@@ -105,7 +124,10 @@ export const FormGroup: React.FunctionComponent<FormGroupProps> = ({
       <div
         className={css(styles.formGroupControl, isInline && styles.modifiers.inline, isStack && styles.modifiers.stack)}
       >
-        {children}
+        {renderSingleField
+          ? renderSingleField({ id: controlId, ...(helperTextId && { 'aria-describedby': helperTextId }) })
+          : children}
+        {hasHelperText && <FormHelperText id={helperTextId}>{helperText}</FormHelperText>}
       </div>
     </div>
   );

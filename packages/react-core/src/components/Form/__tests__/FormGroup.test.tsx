@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 
 import { FormGroup } from '../FormGroup';
 import { Form } from '../Form';
+import { TextInput } from '../../TextInput';
 
 describe('FormGroup', () => {
   const returnFunction = () => <div>label</div>;
@@ -210,5 +211,44 @@ describe('FormGroup', () => {
 
       expect(screen.getByRole('radiogroup')).toHaveAccessibleName('label');
     });
+  });
+
+  test('associates one field with its label and helper text', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <FormGroup label="Name" helperText="Enter your name" renderField={(props) => <TextInput {...props} />} />
+        <FormGroup label="City" helperText="Enter your city" renderField={(props) => <input {...props} />} />
+      </>
+    );
+
+    const name = screen.getByRole('textbox', { name: 'Name' });
+    const city = screen.getByRole('textbox', { name: 'City' });
+    expect(name).toHaveAccessibleDescription('Enter your name');
+    expect(city).toHaveAccessibleDescription('Enter your city');
+    expect(name.id).not.toBe(city.id);
+    await user.click(screen.getByText('Name'));
+    expect(name).toHaveFocus();
+  });
+
+  test('uses an explicit field ID and removes the description when the error clears', () => {
+    const field = (showError: boolean) => (
+      <FormGroup
+        label="Name"
+        fieldId="name-field"
+        helperText={showError && 'Name is required'}
+        renderField={(props) => <TextInput {...props} validated={showError ? 'error' : 'default'} />}
+      />
+    );
+    const { rerender } = render(field(true));
+    const name = screen.getByRole('textbox', { name: 'Name' });
+    expect(name).toHaveAttribute('id', 'name-field');
+    expect(name).toHaveAttribute('aria-invalid', 'true');
+    expect(name).toHaveAccessibleDescription('Name is required');
+
+    rerender(field(false));
+    expect(name).toHaveAttribute('aria-invalid', 'false');
+    expect(name).not.toHaveAttribute('aria-describedby');
+    expect(screen.queryByText('Name is required')).not.toBeInTheDocument();
   });
 });
