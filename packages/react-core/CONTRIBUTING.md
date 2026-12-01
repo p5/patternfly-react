@@ -25,6 +25,10 @@ hideTOC: true
 6. Update the generated `[ComponentName].md.` See how to create [component docs.](../react-core/README.md)
 7. Add integration tests to the demo-app found [here](../react-integration)
 
+## Compact styles
+
+Use `isCompact` for a new component if compact spacing is the only setting. Use a `variant` prop if callers must select one of several mutually exclusive styles. `Table` and `TreeView` already use a compact variant. Keep their existing API.
+
 ## Code contribution guidelines
 
 Adhering to the following process is the best way to get your work included in the project:
