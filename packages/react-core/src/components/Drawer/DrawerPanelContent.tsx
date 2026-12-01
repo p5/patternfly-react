@@ -44,8 +44,14 @@ export interface DrawerPanelContentProps extends Omit<React.HTMLProps<HTMLDivEle
   isPlain?: boolean;
   /** @beta Flag indicating that plain styles should be disabled when glass styles are used. This only applies when the drawer is static or inline. */
   isNoPlainOnGlass?: boolean;
-  /** Callback for resize end. */
+  /** Legacy callback for pointer release, Enter, and Escape. */
   onResize?: (event: MouseEvent | TouchEvent | React.KeyboardEvent, width: number, id: string) => void;
+  /** Callback with the applied panel size in pixels after a drag or an arrow key resize. */
+  onSizeChange?: (size: number) => void;
+  /** Callback when the user clicks, taps, or presses Enter on the splitter without dragging it. */
+  onSplitterActivate?: (event: MouseEvent | TouchEvent | React.KeyboardEvent) => void;
+  /** Ref to the splitter. Use it to move focus without querying the Drawer markup. */
+  splitterRef?: React.Ref<HTMLDivElement>;
   /** The minimum size of a drawer. */
   minSize?: string;
   /** The starting size of a drawer. */
@@ -71,8 +77,8 @@ export interface DrawerPanelContentProps extends Omit<React.HTMLProps<HTMLDivEle
   /** Adds and customizes a focus trap on the drawer panel content. */
   focusTrap?: DrawerPanelFocusTrapObject;
 }
-let isResizing: boolean = null;
-let newSize: number = 0;
+
+const activationThreshold = 4;
 
 export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps> = ({
   className,
@@ -85,6 +91,9 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
   isPlain = false,
   isNoPlainOnGlass = false,
   onResize,
+  onSizeChange,
+  onSplitterActivate,
+  splitterRef: externalSplitterRef,
   minSize,
   defaultSize,
   maxSize,
@@ -99,6 +108,19 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
   const panelId = useSSRSafeId('pf-drawer-panel-');
   const panel = useRef<HTMLDivElement>(undefined);
   const splitterRef = useRef<HTMLDivElement>(undefined);
+  const setSplitterRef = useCallback(
+    (element: HTMLDivElement) => {
+      splitterRef.current = element;
+      if (typeof externalSplitterRef === 'function') {
+        return externalSplitterRef(element);
+      }
+      if (externalSplitterRef) {
+        (externalSplitterRef as React.MutableRefObject<HTMLDivElement>).current = element;
+      }
+    },
+    [externalSplitterRef]
+  );
+  const stopResize = useRef<() => void>(undefined);
   const [separatorValue, setSeparatorValue] = useState(0);
   const { position, isExpanded, isStatic, onExpand, drawerRef, drawerContentRef, isInline, isViewport } =
     useContext(DrawerContext);
@@ -107,11 +129,9 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
   const [shouldCollapseSpace, setShouldCollapseSpace] = useState(hidden);
   const previouslyFocusedElement = useRef(null);
-  const resizeState = useRef({
-    initialPointerPos: 0,
-    initialPanelSize: 0,
-    currWidth: 0
-  });
+  const lastSize = useRef(0);
+
+  useEffect(() => () => stopResize.current?.(), [hidden, isResizable]);
 
   if (isStatic && focusTrap?.enabled) {
     // eslint-disable-next-line no-console
@@ -186,100 +206,116 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
     return Math.round((newSplitterPos + Number.EPSILON) * 100) / 100;
   };
 
-  const setInitialResizeState = (controlPosition: number) => {
-    const panelRect = panel.current.getBoundingClientRect();
-    const initialPanelSize = position === 'bottom' ? panelRect.height : panelRect.width;
-
-    resizeState.current = {
-      initialPointerPos: controlPosition,
-      initialPanelSize,
-      currWidth: initialPanelSize
-    };
+  const getPanelSize = () => {
+    const rect = panel.current.getBoundingClientRect();
+    return position === 'bottom' ? rect.height : rect.width;
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    e.stopPropagation();
-    setInitialResizeState(position === 'bottom' ? e.touches[0].clientY : e.touches[0].clientX);
-    document.addEventListener('touchmove', callbackTouchMove, { passive: false });
-    document.addEventListener('touchend', callbackTouchEnd);
-    isResizing = true;
-  };
-
-  const handleMousedown = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setInitialResizeState(position === 'bottom' ? e.clientY : e.clientX);
-    document.addEventListener('mousemove', callbackMouseMove);
-    document.addEventListener('mouseup', callbackMouseUp);
-    drawerRef.current.classList.add(css(styles.modifiers.resizing));
-    isResizing = true;
-  };
-
-  const handleMouseMove = (e: MouseEvent) => {
-    const mousePos = position === 'bottom' ? e.clientY : e.clientX;
-    handleControlMove(e, mousePos);
-  };
-
-  const handleTouchMove = (e: TouchEvent) => {
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    const touchPos = position === 'bottom' ? e.touches[0].clientY : e.touches[0].clientX;
-    handleControlMove(e, touchPos);
-  };
-
-  const handleControlMove = (e: MouseEvent | TouchEvent, controlPosition: number) => {
-    const isRTL = getLanguageDirection(panel.current) === 'rtl';
-
-    e.stopPropagation();
-    if (!isResizing) {
-      return;
-    }
-
-    const { initialPointerPos, initialPanelSize } = resizeState.current;
-    const delta = controlPosition - initialPointerPos;
-    let newSize = 0;
-    if (position === 'end' || position === 'right') {
-      newSize = isRTL ? initialPanelSize + delta : initialPanelSize - delta;
-    } else if (position === 'start' || position === 'left') {
-      newSize = isRTL ? initialPanelSize - delta : initialPanelSize + delta;
-    } else {
-      newSize = initialPanelSize - delta;
-    }
-
+  const resizeTo = (size: number) => {
     if (position === 'bottom') {
       panel.current.style.overflowAnchor = 'none';
     }
-    panel.current.style.setProperty(cssPanelMdFlexBasis.name, newSize + 'px');
-    resizeState.current.currWidth = newSize;
+    panel.current.style.setProperty(cssPanelMdFlexBasis.name, `${size}px`);
+    lastSize.current = size;
     setSeparatorValue(calcValueNow());
   };
 
-  const handleMouseup = (e: MouseEvent) => {
-    if (!isResizing) {
+  const startResize = (start: Pick<MouseEvent, 'clientX' | 'clientY'>, touchId?: number) => {
+    if (stopResize.current) {
       return;
     }
-    drawerRef.current.classList.remove(css(styles.modifiers.resizing));
-    isResizing = false;
-    onResize && onResize(e, resizeState.current.currWidth, id);
-    document.removeEventListener('mousemove', callbackMouseMove);
-    document.removeEventListener('mouseup', callbackMouseUp);
-  };
+    const ownerDocument = panel.current.ownerDocument;
+    const drawer = drawerRef?.current;
+    const resizingClass = styles.modifiers.resizing;
+    const isTouch = touchId !== undefined;
+    const isBottom = position === 'bottom';
+    const isStart = position === 'start' || position === 'left';
+    const isRTL = getLanguageDirection(panel.current) === 'rtl';
+    const initialSize = getPanelSize();
+    lastSize.current = initialSize;
+    let moved = false;
 
-  const handleTouchEnd = (e: TouchEvent) => {
-    e.stopPropagation();
-    if (!isResizing) {
-      return;
+    const getPoint = (event: MouseEvent | TouchEvent) =>
+      'changedTouches' in event
+        ? Array.from(event.changedTouches).find(({ identifier }) => identifier === touchId)
+        : event;
+
+    const move = (event: MouseEvent | TouchEvent) => {
+      const point = getPoint(event);
+      if (!point) {
+        return;
+      }
+      if (isTouch) {
+        event.preventDefault();
+      }
+      event.stopPropagation();
+      const dx = point.clientX - start.clientX;
+      const dy = point.clientY - start.clientY;
+      moved ||= Math.max(Math.abs(dx), Math.abs(dy)) >= activationThreshold;
+      if (moved || !onSplitterActivate) {
+        const delta = isBottom ? -dy : dx * (isStart === isRTL ? -1 : 1);
+        resizeTo(initialSize + delta);
+      }
+    };
+    const end = (event: MouseEvent | TouchEvent) => {
+      if (!getPoint(event) || ('button' in event && event.button !== 0)) {
+        return;
+      }
+      const appliedSize = getPanelSize();
+      if (isTouch && onSplitterActivate && event.cancelable) {
+        event.preventDefault();
+      }
+      cleanup();
+      onResize?.(event, lastSize.current, id);
+      if (moved || lastSize.current !== initialSize) {
+        onSizeChange?.(appliedSize);
+      } else {
+        onSplitterActivate?.(event);
+      }
+    };
+    const cancel = (event: TouchEvent) => {
+      if (getPoint(event)) {
+        cleanup();
+      }
+    };
+    const cleanup = () => {
+      drawer?.classList.remove(resizingClass);
+      ownerDocument.removeEventListener('mousemove', move);
+      ownerDocument.removeEventListener('mouseup', end);
+      ownerDocument.removeEventListener('touchmove', move);
+      ownerDocument.removeEventListener('touchend', end);
+      ownerDocument.removeEventListener('touchcancel', cancel);
+      ownerDocument.defaultView?.removeEventListener('blur', cleanup);
+      stopResize.current = undefined;
+    };
+    stopResize.current = cleanup;
+    drawer?.classList.add(resizingClass);
+    ownerDocument.defaultView?.addEventListener('blur', cleanup);
+    if (isTouch) {
+      ownerDocument.addEventListener('touchmove', move, { passive: false });
+      ownerDocument.addEventListener('touchend', end);
+      ownerDocument.addEventListener('touchcancel', cancel);
+    } else {
+      ownerDocument.addEventListener('mousemove', move);
+      ownerDocument.addEventListener('mouseup', end);
     }
-    isResizing = false;
-    onResize && onResize(e, resizeState.current.currWidth, id);
-    document.removeEventListener('touchmove', callbackTouchMove);
-    document.removeEventListener('touchend', callbackTouchEnd);
   };
 
-  const callbackMouseMove = useCallback(handleMouseMove, []);
-  const callbackTouchEnd = useCallback(handleTouchEnd, []);
-  const callbackTouchMove = useCallback(handleTouchMove, []);
-  const callbackMouseUp = useCallback(handleMouseup, []);
+  const handleTouchStart = (event: React.TouchEvent) => {
+    event.stopPropagation();
+    const touch = event.changedTouches[0];
+    if (touch) {
+      startResize(touch, touch.identifier);
+    }
+  };
+
+  const handleMousedown = (event: React.MouseEvent) => {
+    if (event.button === 0) {
+      event.stopPropagation();
+      event.preventDefault();
+      startResize(event.nativeEvent);
+    }
+  };
 
   const handleKeys = (e: React.KeyboardEvent) => {
     const isRTL = getLanguageDirection(panel.current) === 'rtl';
@@ -293,7 +329,7 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
       key !== 'ArrowLeft' &&
       key !== 'ArrowRight'
     ) {
-      if (isResizing) {
+      if (stopResize.current) {
         e.preventDefault();
       }
       return;
@@ -301,10 +337,13 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
     e.preventDefault();
 
     if (key === 'Escape' || key === 'Enter') {
-      onResize && onResize(e, resizeState.current.currWidth, id);
+      onResize?.(e, lastSize.current, id);
+      if (key === 'Enter') {
+        onSplitterActivate?.(e);
+      }
+      return;
     }
-    const panelRect = panel.current.getBoundingClientRect();
-    newSize = position === 'bottom' ? panelRect.height : panelRect.width;
+    const size = getPanelSize();
     let delta = 0;
     if (key === 'ArrowRight') {
       if (isRTL) {
@@ -323,13 +362,11 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
     } else if (key === 'ArrowDown') {
       delta = -increment;
     }
-    newSize = newSize + delta;
-    if (position === 'bottom') {
-      panel.current.style.overflowAnchor = 'none';
+    resizeTo(size + delta);
+    const appliedSize = getPanelSize();
+    if (appliedSize !== size) {
+      onSizeChange?.(appliedSize);
     }
-    panel.current.style.setProperty(cssPanelMdFlexBasis.name, newSize + 'px');
-    resizeState.current.currWidth = newSize;
-    setSeparatorValue(calcValueNow());
   };
   const boundaryCssVars: any = {};
   if (defaultSize) {
@@ -430,7 +467,7 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
                 onMouseDown={handleMousedown}
                 onKeyDown={handleKeys}
                 onTouchStart={handleTouchStart}
-                ref={splitterRef}
+                ref={setSplitterRef}
               >
                 <div className={css(styles.drawerSplitterHandle)} aria-hidden></div>
               </div>
