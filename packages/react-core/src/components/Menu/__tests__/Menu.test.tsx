@@ -1,10 +1,36 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 
 import { Menu } from '../Menu';
 import { MenuItem, MenuItemProps } from '../MenuItem';
 import { MenuList } from '../MenuList';
 import { MenuContent } from '../MenuContent';
+
+function renderFlyoutMenu(onAction = jest.fn()) {
+  const flyout = (
+    <Menu isRootMenu={false} data-testid="flyout">
+      <MenuContent>
+        <MenuList>
+          <MenuItem>Destination</MenuItem>
+        </MenuList>
+      </MenuContent>
+    </Menu>
+  );
+  render(
+    <Menu containsFlyout>
+      <MenuContent>
+        <MenuList>
+          <MenuItem flyoutMenu={flyout}>Move</MenuItem>
+          <MenuItem onClick={onAction}>Copy</MenuItem>
+        </MenuList>
+      </MenuContent>
+    </Menu>
+  );
+  return {
+    trigger: screen.getByRole('menuitem', { name: 'Move' }),
+    sibling: screen.getByRole('menuitem', { name: 'Copy' })
+  };
+}
 
 describe('Menu', () => {
   test('should render Menu successfully', () => {
@@ -14,6 +40,18 @@ describe('Menu', () => {
       </Menu>
     );
     expect(asFragment()).toMatchSnapshot();
+  });
+
+  test('should focus a hover-open flyout with the keyboard and restore focus on close', () => {
+    const { trigger } = renderFlyoutMenu();
+    fireEvent.mouseOver(trigger);
+    trigger.focus();
+    fireEvent.keyDown(trigger, { key: 'ArrowRight' });
+    const destination = screen.getByRole('menuitem', { name: 'Destination' });
+    expect(destination).toHaveFocus();
+    fireEvent.keyDown(destination, { key: 'ArrowLeft' });
+    expect(trigger).toHaveFocus();
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('should accept onSelect with various types', () => {

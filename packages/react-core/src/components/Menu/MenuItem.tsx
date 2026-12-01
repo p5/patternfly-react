@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, forwardRef, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import styles from '@patternfly/react-styles/css/components/Menu/menu';
 import { css } from '@patternfly/react-styles';
 import topOffset from '@patternfly/react-tokens/dist/esm/c_menu_m_flyout__menu_top_offset';
@@ -143,7 +143,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
   if (hasCheckbox && !to) {
     Component = 'label' as any;
   }
-  const [flyoutTarget, setFlyoutTarget] = useState(null);
+  const focusOnOpen = useRef(false);
   const flyoutContext = useContext(FlyoutContext);
   const [flyoutXDirection, setFlyoutXDirection] = useState(flyoutContext.direction);
   const ref = useRef<HTMLLIElement>(undefined);
@@ -207,39 +207,45 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
     setFlyoutXDirection(flyoutContext.direction);
   }, [flyoutContext]);
 
-  useEffect(() => {
-    if (flyoutTarget) {
-      if (flyoutVisible) {
-        const flyoutMenu = (flyoutTarget as HTMLElement).nextElementSibling;
-        const flyoutItems = Array.from(flyoutMenu?.getElementsByTagName('UL')[0]?.children || []).filter(
-          (el) => !(el.classList.contains('pf-m-disabled') || el.classList.contains(styles.divider))
-        );
-        (flyoutItems[0]?.firstChild as HTMLElement)?.focus();
-      } else {
-        flyoutTarget.focus();
-      }
+  const focusFirstFlyoutItem = useCallback(() => {
+    const flyout = ref.current?.firstElementChild?.nextElementSibling;
+    const items = Array.from(flyout?.querySelector('ul')?.children || []);
+    const first = items.find(
+      (item) => !item.classList.contains('pf-m-disabled') && !item.classList.contains(styles.divider)
+    );
+    (first?.firstElementChild as HTMLElement)?.focus();
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (flyoutVisible && focusOnOpen.current) {
+      focusOnOpen.current = false;
+      focusFirstFlyoutItem();
     }
-  }, [flyoutVisible, flyoutTarget]);
+  }, [flyoutVisible, focusFirstFlyoutItem]);
 
   const handleFlyout = (event: React.KeyboardEvent | React.MouseEvent) => {
     const key = (event as React.KeyboardEvent).key;
-    const target = event.target;
-    const type = event.type;
+    const trigger = ref.current?.firstElementChild as HTMLElement;
 
-    if (key === ' ' || key === 'Enter' || key === 'ArrowRight' || type === 'click') {
+    if (
+      trigger?.contains(event.target as Node) &&
+      (key === ' ' || key === 'Enter' || key === 'ArrowRight' || event.type === 'click')
+    ) {
       event.stopPropagation();
       event.preventDefault();
-      if (!flyoutVisible) {
+      if (flyoutVisible) {
+        focusFirstFlyoutItem();
+      } else {
+        focusOnOpen.current = true;
         showFlyout(true);
-        setFlyoutTarget(target as HTMLElement);
       }
     }
 
-    if (key === 'Escape' || key === 'ArrowLeft') {
-      if (flyoutVisible) {
-        event.stopPropagation();
-        showFlyout(false);
-      }
+    if ((key === 'Escape' || key === 'ArrowLeft') && flyoutVisible) {
+      event.stopPropagation();
+      event.preventDefault();
+      showFlyout(false);
+      trigger?.focus();
     }
   };
 
@@ -350,7 +356,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
         className={css(styles.menuItem, getIsSelected() && !hasCheckbox && styles.modifiers.selected, className)}
         aria-current={getAriaCurrent()}
         {...(!hasCheckbox && { disabled: isDisabled, 'aria-label': ariaLabel })}
-        {...(!hasCheckbox && !flyoutMenu && { role: isSelectMenu ? 'option' : 'menuitem' })}
+        {...(!hasCheckbox && { role: isSelectMenu && !hasFlyout ? 'option' : 'menuitem' })}
         {...(!hasCheckbox && !flyoutMenu && isSelectMenu && { 'aria-selected': getIsSelected() })}
         ref={innerComponentRef}
         {...(!hasCheckbox && {
@@ -450,7 +456,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
             onMouseOver();
           }
         }}
-        {...(flyoutMenu && !isAriaDisabled && { onKeyDown: handleFlyout })}
+        {...(flyoutMenu && !isDisabled && !isAriaDisabled && { onKeyDown: handleFlyout })}
         ref={ref}
         role={!hasCheckbox ? 'none' : 'menuitem'}
         {...(hasCheckbox && { 'aria-label': ariaLabel })}
