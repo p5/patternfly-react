@@ -97,8 +97,9 @@ jobs:
         run: |
           consumer=$(mktemp -d)
           npm install --prefix "$consumer" --no-audit --no-fund "react@$REACT_VERSION" "react-dom@$REACT_VERSION" "$PWD"/peer-packages/*.tgz
-          cp scripts/check-react-peer.cjs "$consumer/"
+          cp scripts/check-react-peer.cjs scripts/check-package-entrypoints.mjs "$consumer/"
           node "$consumer/check-react-peer.cjs"
+          node "$consumer/check-package-entrypoints.mjs"
 
   unit-tests:
     name: Unit tests
