@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+/** @jest-environment-options {"customExportConditions":["node","node-addons"]} */
+
+import { act, render, screen, within } from '@testing-library/react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { IconDefinition, CreateIconProps, createIcon, createIconBase, SVGPathObject } from '../createIcon';
 
 /** Mirrors the non-exported argument type of {@link createIconBase} for tests. */
@@ -132,14 +136,44 @@ test('title is rendered', () => {
   expect(screen.getByText(title)).toBeInTheDocument();
 });
 
-test('aria-labelledby matches title id', () => {
+test('uses the title as the accessible name without an ID reference', () => {
   render(<SVGIcon title="icon title" />);
 
-  const svg = screen.getByRole('img', { hidden: true });
-  const labelledby = svg.getAttribute('aria-labelledby');
-  const titleId = svg.querySelector('title')?.getAttribute('id');
+  const svg = screen.getByRole('img', { name: 'icon title' });
+  expect(svg).not.toHaveAttribute('aria-labelledby');
+  expect(svg.querySelector('title')).not.toHaveAttribute('id');
+});
 
-  expect(labelledby).toEqual(titleId);
+test('hydrates two titled icons without changing their accessible names', () => {
+  const icons = (
+    <>
+      <SVGIcon title="First icon" />
+      <SVGIcon title="Second icon" />
+    </>
+  );
+  const container = document.createElement('div');
+  const onRecoverableError = jest.fn();
+  const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+  let root: ReturnType<typeof hydrateRoot> | undefined;
+  try {
+    document.body.appendChild(container);
+    renderToString(<SVGIcon title="Icon in another request" />);
+    container.innerHTML = renderToString(icons);
+    const first = within(container).getByRole('img', { name: 'First icon' });
+    const second = within(container).getByRole('img', { name: 'Second icon' });
+
+    act(() => {
+      root = hydrateRoot(container, icons, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(within(container).getByRole('img', { name: 'First icon' })).toBe(first);
+    expect(within(container).getByRole('img', { name: 'Second icon' })).toBe(second);
+  } finally {
+    act(() => root?.unmount());
+    container.remove();
+    consoleError.mockRestore();
+  }
 });
 
 test('additional props should be spread to the root svg element', () => {

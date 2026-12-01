@@ -45,8 +45,6 @@ export interface SVGIconProps extends Omit<React.HTMLProps<SVGElement>, 'ref'> {
   noDefaultStyle?: boolean;
 }
 
-let currentId = 0;
-
 /** Returns svg path(s) from a given svg data object. */
 function getSvgPaths(svgPathData: string | SVGPathObject[] | undefined): ReactNode {
   return svgPathData && Array.isArray(svgPathData) ? (
@@ -94,16 +92,17 @@ export function createIconBase({ name, icon, rhUiIcon = null }: CreateIconBasePr
   return class SVGIcon extends Component<SVGIconProps> {
     static displayName = name;
 
-    id = `icon-title-${currentId++}`;
-
     static defaultProps: SVGIconProps = {
       noDefaultStyle: false
     };
 
     render() {
       const { title, className: propsClassName, set, noDefaultStyle, ...props } = this.props;
-
-      const hasTitle = Boolean(title);
+      const labelProps = {
+        'aria-label': title || undefined,
+        'aria-hidden': title ? undefined : true
+      };
+      const titleElement = title && <title>{title}</title>;
       const classNames = ['pf-v6-svg'];
 
       if (propsClassName) {
@@ -133,14 +132,13 @@ export function createIconBase({ name, icon, rhUiIcon = null }: CreateIconBasePr
             className={classNames.join(' ')}
             fill="currentColor"
             viewBox={viewBox}
-            aria-labelledby={hasTitle ? this.id : null}
-            aria-hidden={hasTitle ? null : true}
+            {...labelProps}
             role="img"
             width="1em"
             height="1em"
             {...(props as Omit<React.SVGProps<SVGElement>, 'ref'>)} // Lie.
           >
-            {hasTitle && <title id={this.id}>{title}</title>}
+            {titleElement}
             {getSvgPaths(svgPathData)}
           </svg>
         );
@@ -149,14 +147,13 @@ export function createIconBase({ name, icon, rhUiIcon = null }: CreateIconBasePr
         <svg
           className={classNames.join(' ')}
           fill="currentColor"
-          aria-labelledby={hasTitle ? this.id : null}
-          aria-hidden={hasTitle ? null : true}
+          {...labelProps}
           role="img"
           width="1em"
           height="1em"
           {...(props as Omit<React.SVGProps<SVGElement>, 'ref'>)} // Lie.
         >
-          {hasTitle && <title id={this.id}>{title}</title>}
+          {titleElement}
           {icon && createInnerSvg(icon, 'pf-v6-icon-default')}
           {rhUiIcon && createInnerSvg(rhUiIcon, 'pf-v6-icon-rh-ui')}
         </svg>
