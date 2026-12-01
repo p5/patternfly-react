@@ -17,6 +17,8 @@ import RhUiPlayFillIcon from '@patternfly/react-icons/dist/esm/icons/rh-ui-play-
 import FontIcon from '@patternfly/react-icons/dist/esm/icons/font-icon';
 import AdjustIcon from '@patternfly/react-icons/dist/esm/icons/adjust-icon';
 
+The editor loads Monaco from a CDN by default. For offline deployments or applications that block third-party scripts, [configure a local copy of Monaco](https://github.com/patternfly/patternfly-react/tree/main/packages/react-code-editor#use-monaco-without-a-cdn).
+
 ## Examples
 
 ### Basic

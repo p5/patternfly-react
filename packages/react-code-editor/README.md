@@ -75,18 +75,20 @@ Next, replace all of the `react-script` references in your `package.json` `scrip
 
 You can now start your app with `npm start` and syntax highlighting should work.
 
-#### To use monaco-editor as an npm package and avoid using CDN
+#### Use Monaco without a CDN
 
-The `@monaco-editor/react` package is built on the `monaco-editor` package, which will fetch some additional files using CDN by default. To avoid this, include `monaco-editor` as a dependency and insert the following into your code:
+By default, the editor fetches Monaco from jsDelivr at run time. If your application runs offline or blocks third-party scripts, configure the loader to use a local copy of Monaco.
 
-```
+Install `monaco-editor` and `@monaco-editor/react` as application dependencies. Use the same `@monaco-editor/react` version as `@patternfly/react-code-editor` so both use the same loader. Configure the loader before the first editor mounts:
+
+```js
 import * as monaco from 'monaco-editor';
 import { loader } from '@monaco-editor/react';
 
 loader.config({ monaco });
 ```
 
-This may require the additonal `webpack` plugins such as `monaco-editor-webpack-plugin`. To properly install the library `monaco-editor-webpack-plugin` be sure to follow the [plugin instructions](https://github.com/microsoft/monaco-editor/tree/main/webpack-plugin)
+Configure your bundler to serve Monaco's web workers from your application. For webpack, see the [Monaco webpack plugin instructions](https://github.com/microsoft/monaco-editor/tree/main/webpack-plugin). Test the production build with CDN requests blocked. Verify that the editor loads and that a language feature such as TypeScript completion works.
 
 #### Enable YAML Syntax Highlighting
 
