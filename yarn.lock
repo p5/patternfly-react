@@ -5562,6 +5562,7 @@ __metadata:
     "@patternfly/react-templates": "workspace:^"
     "@patternfly/react-tokens": "workspace:^"
     echarts: "npm:^6.1.0"
+    puppeteer: "npm:^24.37.5"
     victory: "npm:^37.3.6"
   languageName: unknown
   linkType: soft
