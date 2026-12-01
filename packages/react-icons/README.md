@@ -14,6 +14,30 @@ const closeIcon = <RhMicronsCloseIcon />;
 
 For a list of the available icons please refer to the [PatternFly react docs](https://pf-react-staging.patternfly.org/icons)
 
+## Load an icon on demand
+
+For a browser app, list the icons you use with literal import paths. This lets the bundler create chunks without including every icon. Do not build an import path from an untrusted name.
+
+```tsx
+import { lazy } from 'react';
+
+const icons = {
+  close: lazy(() => import('@patternfly/react-icons/dist/esm/icons/rh-microns-close-icon.js')),
+  search: lazy(() => import('@patternfly/react-icons/dist/esm/icons/search-icon.js'))
+};
+```
+
+Select a key from `icons` and render that component inside `Suspense`. Handle unknown keys in the application.
+
+Build tools that need to generate a list can read `@patternfly/react-icons/dist/dynamic-modules.json`. The manifest maps export names to package-relative module paths. Each module also exports the icon as `default`. In CommonJS, for example:
+
+```js
+const modules = require('@patternfly/react-icons/dist/dynamic-modules.json');
+const { default: CloseIcon } = require(`@patternfly/react-icons/${modules.RhMicronsCloseIcon}`);
+```
+
+Use the manifest at build time if you generate browser code. Do not send the full manifest or a computed `require` to the browser.
+
 ## Styling icons
 
 All icons from @patternfly/react-icons have the HTML class `pf-v6-svg` applied and CSS styles applied via @patternfly/react-styles.
