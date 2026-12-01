@@ -15,6 +15,7 @@ import { Tooltip, TooltipProps } from '../Tooltip';
 import { canUseDOM } from '../../helpers/util';
 import { useIsomorphicLayoutEffect } from '../../helpers/useIsomorphicLayout';
 import { useSSRSafeId } from '../../helpers';
+import type { FlyoutPointerPosition } from './FlyoutPointer';
 
 export interface MenuItemProps extends Omit<React.HTMLProps<HTMLLIElement>, 'onClick'> {
   /** Content rendered inside the menu list item. */
@@ -69,7 +70,7 @@ export interface MenuItemProps extends Omit<React.HTMLProps<HTMLLIElement>, 'onC
   isDanger?: boolean;
   /** Flyout menu. Should not be used if the to prop is defined. */
   flyoutMenu?: React.ReactElement<any>;
-  /** Callback function when mouse leaves trigger */
+  /** Callback when the flyout opens. */
   onShowFlyout?: (event?: any) => void;
   /** Drilldown menu of the item. Should be a Menu or DrilldownMenu type. */
   drilldownMenu?: React.ReactNode | (() => React.ReactNode);
@@ -103,6 +104,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
   direction,
   description = null as string,
   onClick = () => {},
+  onPointerMove,
   component = 'button',
   isDisabled = false,
   isAriaDisabled = false,
@@ -136,6 +138,8 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
     onDrillOut,
     flyoutRef,
     setFlyoutRef,
+    setFlyoutPointer,
+    isPointerMovingToFlyout,
     disableHover,
     role: menuRole
   } = useContext(MenuContext);
@@ -153,13 +157,13 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
 
   const randomId = useSSRSafeId();
   const hasFlyout = flyoutMenu !== undefined;
-  const showFlyout = (show: boolean) => {
+  const showFlyout = (show: boolean, pointer?: FlyoutPointerPosition) => {
     if (!flyoutVisible && show) {
-      setFlyoutRef(ref);
+      setFlyoutRef(ref, pointer);
+      onShowFlyout?.();
     } else if (flyoutVisible && !show) {
       setFlyoutRef(null);
     }
-    onShowFlyout && show && onShowFlyout();
   };
 
   useIsomorphicLayoutEffect(() => {
@@ -233,6 +237,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
     ) {
       event.stopPropagation();
       event.preventDefault();
+      setFlyoutPointer?.(null);
       if (flyoutVisible) {
         focusFirstFlyoutItem();
       } else {
@@ -319,14 +324,29 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
     }
     return false;
   };
-  const onMouseOver = () => {
-    if (disableHover) {
+  const handlePointerMove = (event: React.PointerEvent<HTMLLIElement>) => {
+    onPointerMove?.(event);
+    if (event.defaultPrevented || event.pointerType !== 'mouse' || disableHover || isDisabled || isAriaDisabled) {
       return;
     }
-    if (hasFlyout) {
-      showFlyout(true);
-    } else {
-      setFlyoutRef(null);
+    const ownMenu = event.currentTarget.closest(`.${styles.menu}`);
+    const targetMenu = (event.target as Element).closest(`.${styles.menu}`);
+    if (targetMenu !== ownMenu) {
+      if (flyoutVisible) {
+        setFlyoutPointer?.(null);
+      }
+      return;
+    }
+
+    const pointer = { x: event.clientX, y: event.clientY };
+    if (flyoutVisible) {
+      setFlyoutPointer?.(pointer);
+    } else if (!isPointerMovingToFlyout?.(pointer)) {
+      if (hasFlyout) {
+        showFlyout(true, pointer);
+      } else if (flyoutRef) {
+        setFlyoutRef(null);
+      }
     }
   };
 
@@ -451,11 +471,7 @@ const MenuItemBase: React.FunctionComponent<MenuItemProps> = ({
           isDanger && styles.modifiers.danger,
           className
         )}
-        onMouseOver={() => {
-          if (!isAriaDisabled) {
-            onMouseOver();
-          }
-        }}
+        onPointerMove={handlePointerMove}
         {...(flyoutMenu && !isDisabled && !isAriaDisabled && { onKeyDown: handleFlyout })}
         ref={ref}
         role={!hasCheckbox ? 'none' : 'menuitem'}

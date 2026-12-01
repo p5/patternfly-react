@@ -6,6 +6,8 @@ import { getOUIAProps, OUIAProps } from '../../helpers';
 import { SSRSafeIds } from '../../helpers/SSRSafeIds/SSRSafeIds';
 import { MenuContext } from './MenuContext';
 import type { MenuItemProps } from './MenuItem';
+import { isInFlyoutPath } from './FlyoutPointer';
+import type { FlyoutPointerPosition } from './FlyoutPointer';
 import { canUseDOM } from '../../helpers/util';
 import { KeyboardHandler } from '../../helpers';
 export interface MenuProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'ref' | 'onSelect'>, OUIAProps {
@@ -79,6 +81,7 @@ class MenuBase extends Component<MenuProps, MenuState> {
   context!: React.ContextType<typeof MenuContext>;
   private menuRef = createRef<HTMLDivElement>();
   private activeMenu = null as Element;
+  private flyoutPointer: FlyoutPointerPosition | null = null;
   static defaultProps: MenuProps = {
     ouiaSafe: true,
     isRootMenu: true,
@@ -230,6 +233,31 @@ class MenuBase extends Component<MenuProps, MenuState> {
     }
   };
 
+  setFlyoutPointer = (pointer: FlyoutPointerPosition | null) => {
+    this.flyoutPointer = pointer;
+  };
+
+  isPointerMovingToFlyout = (pointer: FlyoutPointerPosition) => {
+    const anchor = this.flyoutPointer;
+    const { flyoutRef } = this.state;
+    if (!anchor || !flyoutRef || typeof flyoutRef === 'function') {
+      return false;
+    }
+    const flyout = flyoutRef.current?.firstElementChild?.nextElementSibling;
+    if (!flyout?.classList.contains(styles.menu)) {
+      return false;
+    }
+
+    const opensLeft = flyout.classList.contains(styles.modifiers.left);
+    if (!isInFlyoutPath(pointer, anchor, flyout.getBoundingClientRect(), opensLeft)) {
+      return false;
+    }
+    if (opensLeft ? pointer.x < anchor.x : pointer.x > anchor.x) {
+      this.setFlyoutPointer(pointer);
+    }
+    return true;
+  };
+
   render() {
     const {
       id,
@@ -238,6 +266,7 @@ class MenuBase extends Component<MenuProps, MenuState> {
       onSelect,
       selected = null,
       onActionClick,
+      onPointerLeave,
       ouiaId,
       ouiaSafe,
       containsFlyout,
@@ -279,7 +308,12 @@ class MenuBase extends Component<MenuProps, MenuState> {
               onDrillOut,
               onGetMenuHeight,
               flyoutRef: this.state.flyoutRef,
-              setFlyoutRef: (flyoutRef) => this.setState({ flyoutRef }),
+              setFlyoutRef: (flyoutRef, pointer = null) => {
+                this.setFlyoutPointer(pointer);
+                this.setState({ flyoutRef });
+              },
+              setFlyoutPointer: this.setFlyoutPointer,
+              isPointerMovingToFlyout: this.isPointerMovingToFlyout,
               disableHover: this.context?.disableHover ?? false,
               role
             }}
@@ -325,6 +359,10 @@ class MenuBase extends Component<MenuProps, MenuState> {
                 className
               )}
               ref={this.menuRef}
+              onPointerLeave={(event) => {
+                this.setFlyoutPointer(null);
+                onPointerLeave?.(event);
+              }}
               {...getOUIAProps(Menu.displayName, ouiaId !== undefined ? ouiaId : generatedOuiaId, ouiaSafe)}
               {...props}
             >

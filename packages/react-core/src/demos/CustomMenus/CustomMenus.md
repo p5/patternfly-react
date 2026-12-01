@@ -64,7 +64,9 @@ When rendering a menu-like element that does not contain `<MenuItem>` components
 
 ### Flyout menu
 
-The flyout will automatically position to the left or top if it would otherwise go outside the window. The menu must be placed in a container outside the main content like Popper, [popover](/components/popover) or [tooltip](/components/tooltip), since it may go over the side nav.
+The flyout opens to the left or moves up if it does not fit in the window. Use Popper, a [popover](/components/popover), or a [tooltip](/components/tooltip) to place the menu outside the main content.
+
+Move the pointer diagonally from the trigger into the flyout. The flyout stays open while the pointer crosses another item on that path. A click still activates the item under the pointer.
 
 ```ts file="./examples/FlyoutDemo.tsx"
 

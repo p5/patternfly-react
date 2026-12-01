@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { FlyoutPointerPosition } from './FlyoutPointer';
 export const MenuContext = createContext<{
   menuId?: string;
   parentMenu?: string;
@@ -17,7 +18,9 @@ export const MenuContext = createContext<{
   onDrillOut?: (event: React.KeyboardEvent | React.MouseEvent, toItemId: string, itemId: string) => void;
   onGetMenuHeight?: (menuId: string, height: number) => void;
   flyoutRef?: React.Ref<HTMLLIElement>;
-  setFlyoutRef?: (ref: React.Ref<HTMLLIElement>) => void;
+  setFlyoutRef?: (ref: React.Ref<HTMLLIElement>, pointer?: FlyoutPointerPosition) => void;
+  setFlyoutPointer?: (pointer: FlyoutPointerPosition | null) => void;
+  isPointerMovingToFlyout?: (pointer: FlyoutPointerPosition) => boolean;
   disableHover?: boolean;
   role?: string;
 }>({

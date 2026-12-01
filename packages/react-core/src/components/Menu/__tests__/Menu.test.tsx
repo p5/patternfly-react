@@ -6,6 +6,12 @@ import { MenuItem, MenuItemProps } from '../MenuItem';
 import { MenuList } from '../MenuList';
 import { MenuContent } from '../MenuContent';
 
+function movePointer(target: HTMLElement, clientX: number, clientY: number, pointerType = 'mouse') {
+  const event = new MouseEvent('pointermove', { bubbles: true, clientX, clientY });
+  Object.defineProperty(event, 'pointerType', { value: pointerType });
+  fireEvent(target, event);
+}
+
 function renderFlyoutMenu(onAction = jest.fn()) {
   const flyout = (
     <Menu isRootMenu={false} data-testid="flyout">
@@ -42,9 +48,48 @@ describe('Menu', () => {
     expect(asFragment()).toMatchSnapshot();
   });
 
+  test.each(['left', 'right'])('should keep a %s flyout open as the pointer crosses another item', (side) => {
+    const { trigger, sibling } = renderFlyoutMenu();
+    const x = (point: number) => (side === 'left' ? 300 - point : point);
+    movePointer(trigger, x(50), 50);
+    const flyout = screen.getByTestId('flyout');
+    if (side === 'left') {
+      flyout.classList.add('pf-m-left');
+    }
+    jest.spyOn(flyout, 'getBoundingClientRect').mockReturnValue({
+      left: side === 'left' ? 0 : 150,
+      right: side === 'left' ? 150 : 300,
+      top: 40,
+      bottom: 160
+    } as DOMRect);
+
+    movePointer(sibling, x(80), 75);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    movePointer(sibling, x(90), 64);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('should not intercept a click inside the flyout path', () => {
+    const onAction = jest.fn();
+    const { trigger, sibling } = renderFlyoutMenu(onAction);
+    movePointer(trigger, 50, 50);
+    jest.spyOn(screen.getByTestId('flyout'), 'getBoundingClientRect').mockReturnValue({
+      left: 150,
+      right: 300,
+      top: 40,
+      bottom: 160
+    } as DOMRect);
+    movePointer(sibling, 80, 75);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(sibling);
+    expect(onAction).toHaveBeenCalledTimes(1);
+  });
+
   test('should focus a hover-open flyout with the keyboard and restore focus on close', () => {
     const { trigger } = renderFlyoutMenu();
-    fireEvent.mouseOver(trigger);
+    movePointer(trigger, 50, 50, 'touch');
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    movePointer(trigger, 50, 50);
     trigger.focus();
     fireEvent.keyDown(trigger, { key: 'ArrowRight' });
     const destination = screen.getByRole('menuitem', { name: 'Destination' });
