@@ -44,6 +44,7 @@ export interface ChipProps extends LabelProps, OUIAProps {
   ouiaId?: number | string;
 }
 
+/** @deprecated Use Label from @patternfly/react-core instead. */
 class Chip extends Component<ChipProps> {
   static displayName = 'Chip';
   constructor(props: ChipProps) {

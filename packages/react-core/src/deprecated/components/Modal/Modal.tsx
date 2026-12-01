@@ -96,6 +96,7 @@ interface ModalState {
   mounted: boolean;
 }
 
+/** @deprecated Use Modal from @patternfly/react-core instead. */
 class Modal extends Component<ModalProps, ModalState> {
   static displayName = 'Modal';
   static currentId = 0;

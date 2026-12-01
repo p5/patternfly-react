@@ -20,6 +20,7 @@ export interface TileProps extends React.HTMLProps<HTMLDivElement> {
   isDisplayLarge?: boolean;
 }
 
+/** @deprecated Use a selectable Card from @patternfly/react-core instead. */
 export const Tile: React.FunctionComponent<TileProps> = ({
   children,
   title,

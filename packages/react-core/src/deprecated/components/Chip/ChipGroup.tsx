@@ -48,6 +48,7 @@ export interface ChipGroupProps extends Omit<LabelGroupProps, 'ref'>, OUIAProps 
   ouiaId?: number | string;
 }
 
+/** @deprecated Use LabelGroup from @patternfly/react-core instead. */
 class ChipGroup extends Component<ChipGroupProps> {
   static displayName = 'ChipGroup';
   constructor(props: ChipGroupProps) {
