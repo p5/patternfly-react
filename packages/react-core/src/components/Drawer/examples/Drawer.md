@@ -109,6 +109,8 @@ This example uses `lg`. Expand the panel and resize the window to see the layout
 
 ### Resizable at end
 
+Use `splitterClassName` to style the splitter without selecting internal Drawer classes. Set `hasSplitterHandle` to `false` to supply your own indicator. Keep a visible keyboard focus indicator when you change the splitter style.
+
 ```ts file="DrawerResizableAtEnd.tsx"
 
 ```

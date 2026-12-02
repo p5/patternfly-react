@@ -62,6 +62,10 @@ export interface DrawerPanelContentProps extends Omit<React.HTMLProps<HTMLDivEle
   increment?: number;
   /** Aria label for the resizable drawer splitter. */
   resizeAriaLabel?: string;
+  /** Additional classes for the resizable drawer splitter. */
+  splitterClassName?: string;
+  /** Render the default decorative handle on the splitter. */
+  hasSplitterHandle?: boolean;
   /** Width for drawer panel at various breakpoints. Overridden by resizable drawer minSize and defaultSize. */
   widths?: {
     default?: 'width_25' | 'width_33' | 'width_50' | 'width_66' | 'width_75' | 'width_100';
@@ -99,6 +103,8 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
   maxSize,
   increment = 5,
   resizeAriaLabel = 'Resize',
+  splitterClassName,
+  hasSplitterHandle = true,
   widths,
   colorVariant = DrawerColorVariant.default,
   focusTrap,
@@ -467,7 +473,11 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
           {isResizable && (
             <Fragment>
               <div
-                className={css(styles.drawerSplitter, position !== 'bottom' && styles.modifiers.vertical)}
+                className={css(
+                  styles.drawerSplitter,
+                  position !== 'bottom' && styles.modifiers.vertical,
+                  splitterClassName
+                )}
                 role="separator"
                 tabIndex={0}
                 aria-orientation={position === 'bottom' ? 'horizontal' : 'vertical'}
@@ -481,7 +491,7 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
                 onTouchStart={handleTouchStart}
                 ref={setSplitterRef}
               >
-                <div className={css(styles.drawerSplitterHandle)} aria-hidden></div>
+                {hasSplitterHandle && <div className={css(styles.drawerSplitterHandle)} aria-hidden></div>}
               </div>
               <div className={css(styles.drawerPanelMain)}>{children}</div>
             </Fragment>

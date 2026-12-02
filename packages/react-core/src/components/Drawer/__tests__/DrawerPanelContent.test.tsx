@@ -117,6 +117,18 @@ test('An unfinished resize does not affect a different Drawer', () => {
   expect(secondChange).toHaveBeenCalledWith(210);
 });
 
+test('Supports styling the splitter without the default handle', () => {
+  render(
+    <Drawer isExpanded>
+      <DrawerPanelContent isResizable splitterClassName="custom-splitter" hasSplitterHandle={false} />
+    </Drawer>
+  );
+  const splitter = screen.getByRole('separator', { name: 'Resize' });
+  expect(splitter).toHaveClass(styles.drawerSplitter, 'custom-splitter');
+  expect(splitter).toBeEmptyDOMElement();
+  expect(splitter).toHaveAttribute('tabindex', '0');
+});
+
 test('A touch cancellation does not activate the splitter or report a resize', () => {
   const onSplitterActivate = jest.fn();
   const onSizeChange = jest.fn();
