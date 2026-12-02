@@ -2,6 +2,17 @@ import { createContext, useRef } from 'react';
 import styles from '@patternfly/react-styles/css/components/Drawer/drawer';
 import { css } from '@patternfly/react-styles';
 import { useOUIAProps, OUIAProps } from '../../helpers';
+import breakpointMd from '@patternfly/react-tokens/dist/esm/t_global_breakpoint_md';
+import breakpointLg from '@patternfly/react-tokens/dist/esm/t_global_breakpoint_lg';
+import breakpointXl from '@patternfly/react-tokens/dist/esm/t_global_breakpoint_xl';
+import breakpoint2xl from '@patternfly/react-tokens/dist/esm/t_global_breakpoint_2xl';
+
+const inlineBreakpoints = {
+  md: { className: styles.modifiers.inline, token: breakpointMd },
+  lg: { className: styles.modifiers.inlineOnLg, token: breakpointLg },
+  xl: { className: styles.modifiers.inlineOnXl, token: breakpointXl },
+  '2xl': { className: styles.modifiers.inlineOn_2xl, token: breakpoint2xl }
+};
 
 export enum DrawerColorVariant {
   default = 'default',
@@ -21,6 +32,8 @@ export interface DrawerProps extends React.HTMLProps<HTMLDivElement>, OUIAProps 
   isExpanded?: boolean;
   /** Indicates if the content element and panel element are displayed side by side. */
   isInline?: boolean;
+  /** Use inline layout at this breakpoint and above, and overlay layout below it. Overrides isInline. */
+  inlineBreakpoint?: keyof typeof inlineBreakpoints;
   /** @beta Indicates if the drawer will have pill styles */
   isPill?: boolean;
   /** @beta Positions the drawer as fixed to fill the viewport. Place the drawer after Page as a sibling. */
@@ -45,6 +58,7 @@ export interface DrawerContextProps {
   drawerRef?: React.RefObject<HTMLDivElement | null>;
   drawerContentRef?: React.RefObject<HTMLDivElement | null>;
   isInline: boolean;
+  inlineMediaQuery?: string;
   isViewport: boolean;
 }
 
@@ -64,6 +78,7 @@ export const Drawer: React.FunctionComponent<DrawerProps> = ({
   children,
   isExpanded = false,
   isInline = false,
+  inlineBreakpoint,
   isPill = false,
   isViewport = false,
   isStatic = false,
@@ -76,16 +91,28 @@ export const Drawer: React.FunctionComponent<DrawerProps> = ({
   const ouiaProps = useOUIAProps(Drawer.displayName, ouiaId, ouiaSafe);
   const drawerRef = useRef<HTMLDivElement>(undefined);
   const drawerContentRef = useRef<HTMLDivElement>(undefined);
+  const breakpoint = inlineBreakpoints[inlineBreakpoint];
+  const inlineMediaQuery = breakpoint && `(min-width: ${breakpoint.token.value})`;
 
   return (
     <DrawerContext.Provider
-      value={{ isExpanded, isStatic, onExpand, position, drawerRef, drawerContentRef, isInline, isViewport }}
+      value={{
+        isExpanded,
+        isStatic,
+        onExpand,
+        position,
+        drawerRef,
+        drawerContentRef,
+        isInline,
+        inlineMediaQuery,
+        isViewport
+      }}
     >
       <div
         className={css(
           styles.drawer,
           isExpanded && styles.modifiers.expanded,
-          isInline && styles.modifiers.inline,
+          breakpoint ? breakpoint.className : isInline && styles.modifiers.inline,
           isPill && styles.modifiers.pill,
           isViewport && styles.modifiers.viewport,
           isStatic && styles.modifiers.static,

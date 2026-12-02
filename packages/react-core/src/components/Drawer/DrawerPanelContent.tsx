@@ -122,8 +122,17 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
   );
   const stopResize = useRef<() => void>(undefined);
   const [separatorValue, setSeparatorValue] = useState(0);
-  const { position, isExpanded, isStatic, onExpand, drawerRef, drawerContentRef, isInline, isViewport } =
-    useContext(DrawerContext);
+  const {
+    position,
+    isExpanded,
+    isStatic,
+    onExpand,
+    drawerRef,
+    drawerContentRef,
+    isInline,
+    inlineMediaQuery,
+    isViewport
+  } = useContext(DrawerContext);
   const hidden = isStatic ? false : !isExpanded;
   const [isExpandedInternal, setIsExpandedInternal] = useState(!hidden);
   const [isFocusTrapActive, setIsFocusTrapActive] = useState(false);
@@ -164,8 +173,11 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
     }
 
     const isRTL = getLanguageDirection(panel.current) === 'rtl';
+    const isInlineLayout = inlineMediaQuery
+      ? panel.current.ownerDocument.defaultView?.matchMedia?.(inlineMediaQuery).matches
+      : isInline;
 
-    if (isInline && (position === 'end' || position === 'right')) {
+    if (isInlineLayout && (position === 'end' || position === 'right')) {
       if (isRTL) {
         splitterPos = panel.current.getBoundingClientRect().left - splitterRef.current.getBoundingClientRect().right;
         drawerSize = drawerRef.current.getBoundingClientRect().left - drawerRef.current.getBoundingClientRect().right;
@@ -173,7 +185,7 @@ export const DrawerPanelContent: React.FunctionComponent<DrawerPanelContentProps
         splitterPos = panel.current.getBoundingClientRect().right - splitterRef.current.getBoundingClientRect().left;
         drawerSize = drawerRef.current.getBoundingClientRect().right - drawerRef.current.getBoundingClientRect().left;
       }
-    } else if (isInline && (position === 'start' || position === 'left')) {
+    } else if (isInlineLayout && (position === 'start' || position === 'left')) {
       if (isRTL) {
         splitterPos = splitterRef.current.getBoundingClientRect().left - panel.current.getBoundingClientRect().right;
         drawerSize = drawerRef.current.getBoundingClientRect().left - drawerRef.current.getBoundingClientRect().right;

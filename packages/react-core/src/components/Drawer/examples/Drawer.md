@@ -97,7 +97,11 @@ import accessibility from '@patternfly/react-styles/css/utilities/Accessibility/
 
 ```
 
-### Breakpoint
+### Responsive inline layout
+
+Set `inlineBreakpoint` to `md`, `lg`, `xl`, or `2xl`. An expanded drawer appears inline at and above that breakpoint. Below it, the panel overlays the content. `inlineBreakpoint` takes precedence over `isInline`.
+
+This example uses `lg`. Expand the panel and resize the window to see the layout change.
 
 ```ts file="DrawerBreakpoint.tsx"
 
